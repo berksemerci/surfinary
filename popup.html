@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Surfinary</title>
+  <link rel="stylesheet" href="ui.css">
+</head>
+<body class="popup">
+  <header class="brand">
+    <div class="top">
+      <img class="mark" src="icons/128.png" alt="" width="48" height="48">
+      <div><h1>Surfinary</h1><p class="motto" lang="en">Beyond Ordinary Browsing.</p></div>
+    </div>
+    <div class="brand-details">
+      <p class="slogan" lang="en">Block. Capture. Discover.</p>
+      <p id="site" class="site">Sekme yükleniyor</p>
+    </div>
+  </header>
+
+  <section class="protection" aria-labelledby="protection-title">
+    <div class="protection-row">
+      <div><h2 id="protection-title" lang="en">Surfinary Shield</h2><p>Reklam ve takipçi engelleme</p></div>
+      <button id="global" class="switch" type="button" role="switch" aria-checked="false" aria-labelledby="protection-title" disabled><span></span></button>
+    </div>
+    <div class="protection-actions">
+      <p id="protection-state" role="status">Durum alınıyor</p>
+      <button id="site-toggle" class="quiet" type="button" disabled>Bu sitede duraklat</button>
+      <button id="reload" class="quiet" type="button" hidden>Sekmeyi yenile</button>
+    </div>
+  </section>
+
+  <nav class="views" role="tablist" aria-label="Sekme bilgileri">
+    <button type="button" id="media-tab" role="tab" aria-selected="true" aria-controls="media-panel" lang="en">Surfinary Capture<span id="count" class="count" hidden></span></button>
+    <button type="button" id="tech-tab" role="tab" aria-selected="false" aria-controls="tech-panel" tabindex="-1" lang="en">Surfinary Insight</button>
+  </nav>
+
+  <section id="media-panel" class="panel" role="tabpanel" aria-labelledby="media-tab">
+    <div class="panel-header"><p>Medya algılama ve indirme</p><button id="scan" class="quiet" type="button">Tara</button></div>
+    <ul id="videos" class="results"></ul>
+    <p id="media-empty" class="empty">Video bulunamadı. Sayfada videoyu oynatın.</p>
+  </section>
+  <section id="tech-panel" class="panel" role="tabpanel" aria-labelledby="tech-tab" hidden>
+    <div class="panel-header"><p>Web teknolojisi analizi</p><button id="tech-scan" class="quiet" type="button">Tara</button></div>
+    <ul id="technologies" class="results"></ul>
+    <p id="tech-empty" class="empty">Teknolojiler aranıyor…</p>
+  </section>
+
+  <p id="notice" class="notice" role="status" hidden></p>
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

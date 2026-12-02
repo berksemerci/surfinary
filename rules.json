@@ -1,0 +1,78 @@
+[
+  {
+    "id": 1,
+    "priority": 1,
+    "action": { "type": "block" },
+    "condition": {
+      "requestDomains": [
+        "a-mo.net", "adform.net", "adnxs.com", "adsrvr.org", "advertising.com",
+        "amazon-adsystem.com", "bidswitch.net", "bidtheatre.com", "casalemedia.com",
+        "contextweb.com", "criteo.com", "criteo.net", "doubleclick.net", "emxdgt.com",
+        "googleadservices.com", "googlesyndication.com", "indexexchange.com", "lijit.com",
+        "media.net", "openx.net", "outbrain.com", "pubmatic.com", "rubiconproject.com",
+        "smartadserver.com", "taboola.com", "tradedoubler.com", "tribalfusion.com", "yieldmo.com"
+      ],
+      "excludedResourceTypes": ["main_frame"]
+    }
+  },
+  {
+    "id": 2,
+    "priority": 1,
+    "action": { "type": "block" },
+    "condition": {
+      "requestDomains": [
+        "ads-twitter.com", "bat.bing.com", "branch.io", "google-analytics.com",
+        "hotjar.com", "pixel.rubiconproject.com", "scorecardresearch.com", "segment.io"
+      ],
+      "domainType": "thirdParty",
+      "resourceTypes": ["ping", "image", "script", "xmlhttprequest", "websocket", "other"]
+    }
+  },
+  {
+    "id": 3,
+    "priority": 1,
+    "action": { "type": "block" },
+    "condition": {
+      "urlFilter": "||youtube.com/pagead/",
+      "excludedResourceTypes": ["main_frame"]
+    }
+  },
+  {
+    "id": 4,
+    "priority": 1,
+    "action": { "type": "block" },
+    "condition": {
+      "urlFilter": "||youtube.com/api/stats/ads?",
+      "resourceTypes": ["ping", "image", "xmlhttprequest", "other"]
+    }
+  },
+  {
+    "id": 5,
+    "priority": 1,
+    "action": { "type": "block" },
+    "condition": {
+      "urlFilter": "||facebook.com/tr?",
+      "domainType": "thirdParty",
+      "resourceTypes": ["ping", "image", "xmlhttprequest", "other"]
+    }
+  },
+  {
+    "id": 6,
+    "priority": 1,
+    "action": { "type": "block" },
+    "condition": {
+      "urlFilter": "||analytics.twitter.com/i/adsct",
+      "resourceTypes": ["ping", "image", "xmlhttprequest", "other"]
+    }
+  },
+  {
+    "id": 7,
+    "priority": 1,
+    "action": { "type": "block" },
+    "condition": {
+      "urlFilter": "||ads-api.reddit.com/",
+      "domainType": "thirdParty",
+      "resourceTypes": ["ping", "image", "xmlhttprequest", "other"]
+    }
+  }
+]

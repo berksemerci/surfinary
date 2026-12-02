@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Akışı kaydet · Surfinary Capture</title>
+  <link rel="stylesheet" href="ui.css">
+</head>
+<body class="download-page">
+  <main class="download-card">
+    <header class="top">
+      <img class="mark" src="icons/128.png" alt="" width="48" height="48">
+      <div><h1 lang="en">Surfinary Capture</h1><p id="title">Akışı kaydet</p></div>
+    </header>
+    <div class="download-body">
+      <label id="quality" hidden>Akış kalitesi<select id="variants"></select></label>
+      <p id="status" role="status">Oynatma listesi yükleniyor…</p>
+      <progress id="progress" max="1" value="0" aria-label="İndirme ilerlemesi" hidden></progress>
+      <div class="download-actions">
+        <button type="button" id="save" class="small" disabled>Dosyayı kaydet</button>
+        <button type="button" id="cancel" class="quiet" hidden>İptal et</button>
+      </div>
+    </div>
+  </main>
+  <script type="module" src="hls-page.js"></script>
+</body>
+</html>
