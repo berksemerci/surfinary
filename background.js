@@ -1,6 +1,10 @@
 import { httpUrl, identifyMedia, mediaTitle, safeFilename } from './media.js';
 import { cosmeticCss } from './cosmetic.js';
 import { collectPageSignals, collectRuntimeSignals, identifyHeaders, identifyTechnologies } from './technology.js';
+import { fullScreenshot, runBrowserTool, syncTheme } from './browser-tools.js';
+
+const browserTools = new Set(['clean-link', 'design-inspect', 'find-images', 'download-images', 'archive-page',
+  'tune-video', 'theme-get', 'theme-set', 'session-list', 'session-save', 'session-restore', 'session-delete']);
 
 const dnr = chrome.declarativeNetRequest;
 const session = chrome.storage.session;
@@ -239,6 +243,10 @@ async function handleMessage(message, sender) {
         target: { tabId: sender.tab.id, documentIds: [sender.documentId] }
       });
     }
+    const themeHost = httpUrl(sender.url)?.hostname;
+    if (sender.tab && themeHost && sender.documentId && sender.frameId === 0) {
+      await inOrder(`theme:${sender.tab.id}`, () => syncTheme(sender.tab.id, sender.documentId, themeHost)).catch(() => {});
+    }
     return;
   }
   if (message.type === 'sources' && sender.tab && Array.isArray(message.sources)) {
@@ -254,7 +262,14 @@ async function handleMessage(message, sender) {
   const url = httpUrl(tab.url);
   const host = url?.hostname ?? '';
   if (message.type === 'shield-info') return readShieldInfo(tabId, url);
-  if (message.type === 'screenshot') return saveScreenshot(tab, host);
+  if (message.type === 'screenshot') return inOrder('screenshots', () => saveScreenshot(tab, host));
+  if (message.type === 'full-screenshot') return inOrder('screenshots', () => fullScreenshot(tab));
+  if (browserTools.has(message.type)) {
+    const run = () => runBrowserTool(message.type, tab, message);
+    if (message.type.startsWith('session-')) return inOrder('savedSessions', run);
+    if (message.type === 'theme-set') return inOrder(`theme:${tab.id}`, run);
+    return run();
+  }
   if (message.type === 'technology') return host ? scanTechnology(tabId, tab.url) : [];
   if (message.type === 'download') return startDownload(tabId, message.id);
   if (message.type === 'toggle-global' || (message.type === 'toggle-site' && host)) {

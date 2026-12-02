@@ -1,4 +1,5 @@
 import { clearKeyPanel } from './key-panel.js';
+import { installBrowserTools } from './tools-panel.js';
 
 const byId = id => document.getElementById(id);
 const [activeTab] = await chrome.tabs.query({ active: true, currentWindow: true });
@@ -9,10 +10,11 @@ const reload = byId('reload');
 const mediaTab = byId('media-tab');
 const techTab = byId('tech-tab');
 const keyTab = byId('key-tab');
-const viewTabs = [mediaTab, techTab, keyTab];
+const viewTabs = [...document.querySelectorAll('.views [role="tab"]')];
 const notice = byId('notice');
 const scan = byId('scan');
 const screenshot = byId('screenshot');
+const fullScreenshot = byId('full-screenshot');
 const techScan = byId('tech-scan');
 const shieldInfo = byId('shield-info');
 const cookiePermission = byId('cookie-permission');
@@ -220,6 +222,8 @@ async function technologies() {
   }
 }
 
+const activateBrowserTool = installBrowserTools(request);
+
 function select(tab) {
   if (tab !== keyTab) clearKeyPanel();
   for (const item of viewTabs) {
@@ -229,6 +233,7 @@ function select(tab) {
     byId(item.getAttribute('aria-controls')).hidden = !selected;
   }
   if (tab === techTab && !scanned && !byId('tech-panel').hidden) technologies();
+  activateBrowserTool(tab);
 }
 
 for (const [index, tab] of viewTabs.entries()) {
@@ -244,19 +249,18 @@ for (const [index, tab] of viewTabs.entries()) {
   });
 }
 scan.addEventListener('click', () => refresh('scan'));
-screenshot.disabled = !Number.isInteger(tabId);
-screenshot.addEventListener('click', async () => {
-  screenshot.disabled = true;
-  message();
-  try {
-    await request('screenshot');
-    message('Ekran görüntüsü tarayıcının indirmelerine gönderildi.');
-  } catch (error) {
-    message(error.message);
-  } finally {
-    screenshot.disabled = false;
-  }
-});
+for (const [control, type] of [[screenshot, 'screenshot'], [fullScreenshot, 'full-screenshot']]) {
+  control.disabled = !Number.isInteger(tabId);
+  control.addEventListener('click', async () => {
+    screenshot.disabled = fullScreenshot.disabled = true;
+    message(type === 'full-screenshot' ? 'Sayfa kaydırılarak yakalanıyor. Sekmeyi açık ve etkin tutun.' : '');
+    try {
+      await request(type);
+      message('Ekran görüntüsü tarayıcının indirmelerine gönderildi.');
+    } catch (error) { message(error.message); }
+    finally { screenshot.disabled = fullScreenshot.disabled = false; }
+  });
+}
 techScan.addEventListener('click', technologies);
 shieldInfo.addEventListener('toggle', () => {
   if (shieldInfo.open) refreshShieldInfo();

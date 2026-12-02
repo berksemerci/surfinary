@@ -13,7 +13,7 @@
       <div><h1>Surfinary</h1><p class="motto" lang="en">Beyond Ordinary Browsing.</p></div>
     </div>
     <div class="brand-details">
-      <p class="slogan" lang="en">Block. Capture. Discover. Generate.</p>
+      <p class="slogan" lang="en">Block. Capture. Discover. Generate. Organize.</p>
       <p id="site" class="site">Sekme yükleniyor</p>
     </div>
   </header>
@@ -47,27 +47,95 @@
         </div>
       </div>
     </details>
+    <details class="shield-info">
+      <summary>Bağlantı temizleme</summary>
+      <div class="tool-body">
+        <button id="link-clean" class="small" type="button">Bu bağlantıyı temizle</button>
+        <div id="link-result" class="tool-actions" hidden>
+          <input id="clean-url" type="url" readonly aria-label="Temiz bağlantı">
+          <button id="link-copy" class="quiet" type="button">Kopyala</button>
+        </div>
+        <p id="link-status" class="tool-status" role="status"></p>
+      </div>
+    </details>
   </section>
 
   <nav class="views" role="tablist" aria-label="Surfinary modülleri">
     <button type="button" id="media-tab" role="tab" aria-selected="true" aria-controls="media-panel" lang="en">Surfinary Capture<span id="count" class="count" hidden></span></button>
     <button type="button" id="tech-tab" role="tab" aria-selected="false" aria-controls="tech-panel" tabindex="-1" lang="en">Surfinary Insight</button>
     <button type="button" id="key-tab" role="tab" aria-selected="false" aria-controls="key-panel" tabindex="-1" lang="en">Surfinary Key</button>
+    <button type="button" id="sessions-tab" role="tab" aria-selected="false" aria-controls="sessions-panel" tabindex="-1" lang="en">Surfinary Sessions</button>
+    <button type="button" id="archive-tab" role="tab" aria-selected="false" aria-controls="archive-panel" tabindex="-1" lang="en">Surfinary Archive</button>
+    <button type="button" id="tune-tab" role="tab" aria-selected="false" aria-controls="tune-panel" tabindex="-1" lang="en">Surfinary Tune</button>
   </nav>
 
   <section id="media-panel" class="panel" role="tabpanel" aria-labelledby="media-tab">
     <div class="panel-header"><p>Medya algılama ve indirme</p><button id="scan" class="quiet" type="button">Tara</button></div>
     <div class="capture-screen">
-      <span>Görünür alanı PNG olarak kaydet</span>
-      <button id="screenshot" class="small" type="button" disabled>Ekran görüntüsü al</button>
+      <span>Ekran görüntüsü · PNG</span>
+      <div class="tool-actions">
+        <button id="screenshot" class="small" type="button" disabled>Görünür alan</button>
+        <button id="full-screenshot" class="small" type="button">Tam sayfa</button>
+      </div>
     </div>
+    <details class="feature-details">
+      <summary>Toplu görsel indirme</summary>
+      <div class="tool-body">
+        <div class="tool-actions"><button id="images-scan" class="quiet" type="button">Görselleri tara</button><button id="images-download" class="small" type="button" disabled>Seçilenleri indir</button></div>
+        <p id="images-status" class="tool-status" role="status"></p>
+        <ul id="image-list" class="tool-list"></ul>
+      </div>
+    </details>
     <ul id="videos" class="results"></ul>
     <p id="media-empty" class="empty">Video bulunamadı. Sayfada videoyu oynatın.</p>
   </section>
   <section id="tech-panel" class="panel" role="tabpanel" aria-labelledby="tech-tab" hidden>
     <div class="panel-header"><p>Web teknolojisi analizi</p><button id="tech-scan" class="quiet" type="button">Tara</button></div>
+    <details class="feature-details">
+      <summary>Tasarım inceleyici</summary>
+      <div class="tool-body">
+        <div class="tool-actions">
+          <input id="design-selector" type="text" maxlength="400" placeholder="CSS seçici (isteğe bağlı)" aria-label="İncelenecek öğenin CSS seçicisi">
+          <button id="design-scan" class="small" type="button">Renk, font ve CSS tara</button>
+        </div>
+        <p id="design-status" class="tool-status" role="status"></p>
+        <ul id="design-results" class="tool-list"></ul>
+      </div>
+    </details>
     <ul id="technologies" class="results"></ul>
     <p id="tech-empty" class="empty">Teknolojiler aranıyor…</p>
+  </section>
+
+  <section id="sessions-panel" class="panel" role="tabpanel" aria-labelledby="sessions-tab" hidden>
+    <div class="panel-header"><p>Sekmeler ve oturumlar</p></div>
+    <form id="sessions-form" class="tool-actions">
+      <input id="sessions-name" type="text" maxlength="80" placeholder="Oturum adı" aria-label="Oturum adı">
+      <button id="sessions-save" class="small" type="submit">Pencereyi kaydet</button>
+    </form>
+    <p id="sessions-status" class="tool-status" role="status"></p>
+    <div id="sessions-list" class="tool-list"></div>
+  </section>
+
+  <section id="archive-panel" class="panel" role="tabpanel" aria-labelledby="archive-tab" hidden>
+    <div class="panel-header"><p>Çevrimdışı sayfa arşivi</p></div>
+    <button id="archive-save" class="small" type="button">Sayfayı HTML olarak kaydet</button>
+    <p id="archive-status" class="tool-status" role="status"></p>
+  </section>
+
+  <section id="tune-panel" class="panel" role="tabpanel" aria-labelledby="tune-tab" hidden>
+    <div class="panel-header"><p>Video ve sayfa görünümü</p></div>
+    <form id="video-settings" class="tool-card">
+      <h3>Video kontrolleri</h3>
+      <label>Oynatma hızı <input id="video-rate" type="number" min="0.25" max="4" step="0.25" value="1" required> ×</label>
+      <label>Ses <input id="video-volume" type="number" min="0" max="100" value="100" required> %</label>
+      <button id="video-apply" class="small" type="submit">Videolara uygula</button>
+      <p id="video-status" class="tool-status" role="status"></p>
+    </form>
+    <div class="tool-card">
+      <label for="theme-mode">Bu site için karanlık mod</label>
+      <select id="theme-mode"><option value="off">Kapalı</option><option value="night">Gece</option><option value="soft">Yumuşak</option></select>
+      <p id="theme-status" class="tool-status" role="status"></p>
+    </div>
   </section>
 
   <section id="key-panel" class="panel" role="tabpanel" aria-labelledby="key-tab" hidden>
