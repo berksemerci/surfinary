@@ -40,6 +40,7 @@ Ad and Tracker Blocking
 - Reduce advertising on social media platforms.
 - Reduce advertising on video streaming websites.
 - Manage website-specific blocking preferences.
+- View connection protocol and cookie attributes for the open page.
 - Support customizable filtering rules.
 - Display blocking statistics.
 
@@ -119,6 +120,10 @@ will be available after the initial public release.
 Surfinary aims to prioritize user privacy,
 transparent permissions, and local processing
 where technically feasible.
+
+Surfinary Shield requests optional browser permission to show cookie attributes
+for the open page. Surfinary keeps cookie values out of the panel and does not
+store or transmit them.
 
 ## Limitations
 

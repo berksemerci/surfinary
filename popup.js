@@ -9,12 +9,22 @@ const techTab = byId('tech-tab');
 const notice = byId('notice');
 const scan = byId('scan');
 const techScan = byId('tech-scan');
+const shieldInfo = byId('shield-info');
+const cookiePermission = byId('cookie-permission');
+const cookieRefresh = byId('cookie-refresh');
+const cookieList = byId('cookie-list');
+const cookieStatus = byId('cookie-status');
+const cookieDate = new Intl.DateTimeFormat('tr-TR', { dateStyle: 'medium', timeStyle: 'short' });
+const sameSiteLabels = new Map([
+  ['strict', 'Strict'], ['lax', 'Lax'], ['no_restriction', 'None'], ['unspecified', 'Belirtilmedi']
+]);
 const pending = new Set();
 let selection = '';
 let state;
 let revision = 0;
 let mutation = false;
 let scanned = false;
+let shieldRevision = 0;
 
 function message(text = '') {
   notice.hidden = !text;
@@ -33,6 +43,64 @@ function element(tag, className, text) {
   node.className = className;
   node.textContent = text;
   return node;
+}
+
+function cookieRow(cookie) {
+  const row = element('li', 'cookie-row', '');
+  const expiration = new Date(cookie.expirationDate * 1000);
+  const lifetime = cookie.session ? 'Oturum çerezi' : Number.isFinite(expiration.getTime())
+    ? `Bitiş: ${cookieDate.format(expiration)}` : 'Kalıcı çerez';
+  row.append(
+    element('strong', '', cookie.name || 'Adsız çerez'),
+    element('p', '', `${cookie.domain}${cookie.path}`),
+    element('p', '', `Secure: ${cookie.secure ? 'Var' : 'Yok'} · HttpOnly: ${cookie.httpOnly ? 'Var' : 'Yok'}`),
+    element('p', '', `SameSite: ${sameSiteLabels.get(cookie.sameSite) ?? 'Belirtilmedi'}${cookie.partitioned ? ' · Bölümlenmiş' : ''}`),
+    element('p', '', lifetime)
+  );
+  return row;
+}
+
+async function refreshShieldInfo() {
+  const current = ++shieldRevision;
+  const status = byId('shield-info-status');
+  const connection = byId('connection');
+  const cookiePanel = byId('cookie-panel');
+  status.textContent = 'Site bilgileri yükleniyor…';
+  connection.hidden = true;
+  cookiePanel.hidden = true;
+  cookieList.replaceChildren();
+  try {
+    const info = await request('shield-info');
+    if (current !== shieldRevision) return;
+    if (!info.protocol) {
+      status.textContent = 'Bağlantı ve çerez bilgileri için bir web sayfası açın.';
+      return;
+    }
+    const secureProtocol = info.protocol === 'HTTPS';
+    status.textContent = '';
+    connection.hidden = false;
+    connection.dataset.protocol = info.protocol;
+    byId('connection-protocol').textContent = info.protocol;
+    byId('connection-description').textContent = secureProtocol
+      ? 'Bu sayfa HTTPS kullanıyor. Sertifika durumu tarayıcının site bilgilerinde gösterilir.'
+      : 'Bu sayfanın HTTP bağlantısı şifrelenmiyor.';
+
+    cookiePanel.hidden = false;
+    cookiePermission.hidden = info.cookieStatus !== 'permission';
+    cookieRefresh.hidden = info.cookieStatus === 'permission';
+    const cookies = info.cookies ?? [];
+    cookieList.hidden = !cookies.length;
+    if (info.cookieStatus === 'permission') {
+      cookieStatus.textContent = 'Çerez özelliklerini göstermek için tarayıcı izni gerekiyor.';
+    } else if (info.cookieStatus === 'unavailable') {
+      cookieStatus.textContent = 'Çerez bilgileri şu anda okunamadı.';
+    } else {
+      cookieStatus.textContent = cookies.length ? `${cookies.length} çerez` : 'Bu sayfayla eşleşen çerez bulunamadı.';
+      cookieList.replaceChildren(...cookies.map(cookieRow));
+    }
+  } catch {
+    if (current === shieldRevision) status.textContent = 'Site bilgileri şu anda okunamadı.';
+  }
 }
 
 function renderMedia(items) {
@@ -169,6 +237,29 @@ for (const tab of [mediaTab, techTab]) {
 }
 scan.addEventListener('click', () => refresh('scan'));
 techScan.addEventListener('click', technologies);
+shieldInfo.addEventListener('toggle', () => {
+  if (shieldInfo.open) refreshShieldInfo();
+  else {
+    ++shieldRevision;
+    cookieList.replaceChildren();
+  }
+});
+cookieRefresh.addEventListener('click', refreshShieldInfo);
+cookiePermission.addEventListener('click', async () => {
+  cookiePermission.disabled = true;
+  try {
+    const granted = await chrome.permissions.request({ permissions: ['cookies'] });
+    if (granted && shieldInfo.open) await refreshShieldInfo();
+    else if (!granted) cookieStatus.textContent = 'Çerez izni verilmedi.';
+  } catch {
+    cookieStatus.textContent = 'Çerez izni istenemedi.';
+  } finally {
+    cookiePermission.disabled = false;
+  }
+});
+chrome.tabs.onUpdated.addListener((changedTabId, change) => {
+  if (changedTabId === tabId && shieldInfo.open && (change.url || change.status === 'complete')) refreshShieldInfo();
+});
 protection.addEventListener('click', () => toggle('toggle-global'));
 siteToggle.addEventListener('click', () => toggle('toggle-site'));
 reload.addEventListener('click', async () => {

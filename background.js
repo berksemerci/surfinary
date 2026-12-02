@@ -147,6 +147,48 @@ async function scanTechnology(tabId, url) {
   return identifyTechnologies(page?.result, runtime[0]?.result, headers?.origin === httpUrl(url)?.origin ? headers.findings : []);
 }
 
+async function readShieldInfo(tabId, url) {
+  if (!url) return { protocol: '' };
+  const protocol = url.protocol === 'https:' ? 'HTTPS' : 'HTTP';
+  if (!await chrome.permissions.contains({ permissions: ['cookies'] })) {
+    return { protocol, cookieStatus: 'permission' };
+  }
+
+  try {
+    const stores = await chrome.cookies.getAllCookieStores();
+    const store = stores.find(entry => entry.tabIds.includes(tabId));
+    if (!store) return { protocol, cookieStatus: 'unavailable' };
+
+    url.search = '';
+    const filter = { url: url.href, storeId: store.id };
+    const partition = protocol === 'HTTPS' && typeof chrome.cookies.getPartitionKey === 'function'
+      ? await chrome.cookies.getPartitionKey({ tabId, frameId: 0 }).catch(() => null) : null;
+    const partitionKey = partition?.partitionKey;
+    const [cookies, partitioned] = await Promise.all([
+      chrome.cookies.getAll(filter),
+      partitionKey?.topLevelSite ? chrome.cookies.getAll({ ...filter, partitionKey }) : []
+    ]);
+
+    return {
+      protocol,
+      cookieStatus: 'ready',
+      cookies: [...cookies, ...partitioned].map(cookie => ({
+        name: cookie.name,
+        domain: cookie.domain,
+        path: cookie.path,
+        secure: cookie.secure,
+        httpOnly: cookie.httpOnly,
+        sameSite: cookie.sameSite,
+        session: cookie.session,
+        expirationDate: cookie.expirationDate,
+        partitioned: Boolean(cookie.partitionKey)
+      }))
+    };
+  } catch {
+    return { protocol, cookieStatus: 'unavailable' };
+  }
+}
+
 async function startDownload(tabId, id) {
   const { items } = await inOrder(mediaKey(tabId), () => getMedia(tabId));
   const item = items.find(candidate => candidate.id === id);
@@ -192,7 +234,9 @@ async function handleMessage(message, sender) {
   if (sender.url !== chrome.runtime.getURL('popup.html') || !Number.isInteger(message.tabId)) return;
   const { tabId } = message;
   const tab = await chrome.tabs.get(tabId);
-  const host = httpUrl(tab.url)?.hostname ?? '';
+  const url = httpUrl(tab.url);
+  const host = url?.hostname ?? '';
+  if (message.type === 'shield-info') return readShieldInfo(tabId, url);
   if (message.type === 'technology') return host ? scanTechnology(tabId, tab.url) : [];
   if (message.type === 'download') return startDownload(tabId, message.id);
   if (message.type === 'toggle-global' || (message.type === 'toggle-site' && host)) {

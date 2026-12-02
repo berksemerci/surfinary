@@ -28,6 +28,25 @@
       <button id="site-toggle" class="quiet" type="button" disabled>Bu sitede duraklat</button>
       <button id="reload" class="quiet" type="button" hidden>Sekmeyi yenile</button>
     </div>
+    <details id="shield-info" class="shield-info">
+      <summary>Bağlantı ve çerez bilgileri</summary>
+      <div class="shield-info-body">
+        <div id="connection" class="connection" hidden>
+          <strong id="connection-protocol"></strong>
+          <p id="connection-description"></p>
+        </div>
+        <p id="shield-info-status" role="status"></p>
+        <div id="cookie-panel" hidden>
+          <div class="cookie-header">
+            <h3>Açık sayfanın çerezleri</h3>
+            <button id="cookie-refresh" class="quiet" type="button">Yenile</button>
+          </div>
+          <p id="cookie-status" role="status"></p>
+          <button id="cookie-permission" class="small" type="button" hidden>Çerez bilgilerine izin ver</button>
+          <ul id="cookie-list" class="cookie-list" aria-label="Çerezler" tabindex="0" hidden></ul>
+        </div>
+      </div>
+    </details>
   </section>
 
   <nav class="views" role="tablist" aria-label="Sekme bilgileri">
