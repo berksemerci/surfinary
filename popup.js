@@ -1,3 +1,5 @@
+import { clearKeyPanel } from './key-panel.js';
+
 const byId = id => document.getElementById(id);
 const [activeTab] = await chrome.tabs.query({ active: true, currentWindow: true });
 const tabId = activeTab?.id;
@@ -6,8 +8,11 @@ const siteToggle = byId('site-toggle');
 const reload = byId('reload');
 const mediaTab = byId('media-tab');
 const techTab = byId('tech-tab');
+const keyTab = byId('key-tab');
+const viewTabs = [mediaTab, techTab, keyTab];
 const notice = byId('notice');
 const scan = byId('scan');
+const screenshot = byId('screenshot');
 const techScan = byId('tech-scan');
 const shieldInfo = byId('shield-info');
 const cookiePermission = byId('cookie-permission');
@@ -216,7 +221,8 @@ async function technologies() {
 }
 
 function select(tab) {
-  for (const item of [mediaTab, techTab]) {
+  if (tab !== keyTab) clearKeyPanel();
+  for (const item of viewTabs) {
     const selected = item === tab;
     item.tabIndex = selected ? 0 : -1;
     item.setAttribute('aria-selected', String(selected));
@@ -225,17 +231,32 @@ function select(tab) {
   if (tab === techTab && !scanned && !byId('tech-panel').hidden) technologies();
 }
 
-for (const tab of [mediaTab, techTab]) {
+for (const [index, tab] of viewTabs.entries()) {
   tab.addEventListener('click', () => select(tab));
   tab.addEventListener('keydown', event => {
     if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
     event.preventDefault();
-    const next = event.key === 'Home' ? mediaTab : event.key === 'End' ? techTab : tab === mediaTab ? techTab : mediaTab;
+    const offset = event.key === 'ArrowLeft' ? -1 : 1;
+    const next = event.key === 'Home' ? viewTabs[0] : event.key === 'End' ? viewTabs.at(-1) :
+      viewTabs[(index + offset + viewTabs.length) % viewTabs.length];
     select(next);
     next.focus();
   });
 }
 scan.addEventListener('click', () => refresh('scan'));
+screenshot.disabled = !Number.isInteger(tabId);
+screenshot.addEventListener('click', async () => {
+  screenshot.disabled = true;
+  message();
+  try {
+    await request('screenshot');
+    message('Ekran görüntüsü tarayıcının indirmelerine gönderildi.');
+  } catch (error) {
+    message(error.message);
+  } finally {
+    screenshot.disabled = false;
+  }
+});
 techScan.addEventListener('click', technologies);
 shieldInfo.addEventListener('toggle', () => {
   if (shieldInfo.open) refreshShieldInfo();

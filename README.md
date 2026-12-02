@@ -4,7 +4,7 @@
 
 ### Beyond Ordinary Browsing.
 
-**Block. Capture. Discover.**
+**Block. Capture. Discover. Generate.**
 
 ![Status](https://img.shields.io/badge/Status-In%20Development-F9D976?style=flat-square)
 ![Platform](https://img.shields.io/badge/Platform-Chromium-F6B26B?style=flat-square)
@@ -22,9 +22,8 @@ smarter, and more controlled web experience.
 Surfinary is a multifunctional browser extension
 designed to redefine the way you experience the web.
 
-It combines ad and tracker blocking, media detection
-and downloading, and web technology analysis into
-a single, intuitive interface.
+It combines ad and tracker blocking, media detection and downloading,
+screenshots, web technology analysis, and password generation in one interface.
 
 Less noise. More freedom. Greater control.
 
@@ -46,7 +45,7 @@ Ad and Tracker Blocking
 
 ### Surfinary Capture
 
-Media Detection and Download
+Media Detection, Downloads, and Screenshots
 
 - Automatically detect available media content.
 - Identify downloadable video and audio files.
@@ -54,6 +53,7 @@ Media Detection and Download
 - Download supported media content.
 - Manage multiple detected media sources.
 - Monitor download progress.
+- Save the active tab's visible area as a PNG screenshot.
 
 ### Surfinary Insight
 
@@ -67,6 +67,15 @@ Web Technology Detection
 - Identify analytics and marketing tools.
 - Detect web servers and hosting indicators.
 - Present website technology information.
+
+### Surfinary Key
+
+Customizable Password Generation
+
+- Generate passwords from 8 to 128 characters, with 20 characters by default.
+- Choose uppercase letters, lowercase letters, digits, and symbols. Each selected group appears in the result.
+- Exclude visually similar characters and copy the generated password on demand.
+- Generate passwords locally with the browser's cryptographic random source.
 
 ## Planned Browser Support
 
@@ -100,7 +109,9 @@ without unnecessary complexity.
 - [ ] Content filtering system
 - [ ] Media detection engine
 - [ ] Media download manager
+- [x] Visible-tab screenshots
 - [ ] Web technology detection engine
+- [x] Local password generator
 - [ ] Unified extension interface
 - [ ] Light and dark themes
 - [ ] Browser compatibility testing
@@ -124,6 +135,9 @@ where technically feasible.
 Surfinary Shield requests optional browser permission to show cookie attributes
 for the open page. Surfinary keeps cookie values out of the panel and does not
 store or transmit them.
+
+Surfinary Capture takes a screenshot only when requested and saves it through the browser.
+Surfinary Key generates passwords locally. Surfinary does not store or transmit the passwords.
 
 ## Limitations
 
@@ -154,6 +168,6 @@ may change throughout the development process.
 
 **Beyond Ordinary Browsing.**
 
-Block. Capture. Discover.
+Block. Capture. Discover. Generate.
 
 </div>

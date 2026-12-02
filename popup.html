@@ -13,7 +13,7 @@
       <div><h1>Surfinary</h1><p class="motto" lang="en">Beyond Ordinary Browsing.</p></div>
     </div>
     <div class="brand-details">
-      <p class="slogan" lang="en">Block. Capture. Discover.</p>
+      <p class="slogan" lang="en">Block. Capture. Discover. Generate.</p>
       <p id="site" class="site">Sekme yükleniyor</p>
     </div>
   </header>
@@ -49,13 +49,18 @@
     </details>
   </section>
 
-  <nav class="views" role="tablist" aria-label="Sekme bilgileri">
+  <nav class="views" role="tablist" aria-label="Surfinary modülleri">
     <button type="button" id="media-tab" role="tab" aria-selected="true" aria-controls="media-panel" lang="en">Surfinary Capture<span id="count" class="count" hidden></span></button>
     <button type="button" id="tech-tab" role="tab" aria-selected="false" aria-controls="tech-panel" tabindex="-1" lang="en">Surfinary Insight</button>
+    <button type="button" id="key-tab" role="tab" aria-selected="false" aria-controls="key-panel" tabindex="-1" lang="en">Surfinary Key</button>
   </nav>
 
   <section id="media-panel" class="panel" role="tabpanel" aria-labelledby="media-tab">
     <div class="panel-header"><p>Medya algılama ve indirme</p><button id="scan" class="quiet" type="button">Tara</button></div>
+    <div class="capture-screen">
+      <span>Görünür alanı PNG olarak kaydet</span>
+      <button id="screenshot" class="small" type="button" disabled>Ekran görüntüsü al</button>
+    </div>
     <ul id="videos" class="results"></ul>
     <p id="media-empty" class="empty">Video bulunamadı. Sayfada videoyu oynatın.</p>
   </section>
@@ -63,6 +68,37 @@
     <div class="panel-header"><p>Web teknolojisi analizi</p><button id="tech-scan" class="quiet" type="button">Tara</button></div>
     <ul id="technologies" class="results"></ul>
     <p id="tech-empty" class="empty">Teknolojiler aranıyor…</p>
+  </section>
+
+  <section id="key-panel" class="panel" role="tabpanel" aria-labelledby="key-tab" hidden>
+    <div class="panel-header"><p>Güvenli parola üretme</p></div>
+    <form id="key-form" class="key-form" autocomplete="off">
+      <div class="key-length">
+        <label for="key-length">Uzunluk</label>
+        <input id="key-length" name="length" type="number" min="8" max="128" value="20" required aria-describedby="key-range">
+        <span id="key-range">8–128 karakter</span>
+      </div>
+      <fieldset>
+        <legend>Karakter kümeleri</legend>
+        <div class="key-options">
+          <label><input type="checkbox" name="group" value="uppercase" checked> Büyük harf</label>
+          <label><input type="checkbox" name="group" value="lowercase" checked> Küçük harf</label>
+          <label><input type="checkbox" name="group" value="digits" checked> Rakam</label>
+          <label><input type="checkbox" name="group" value="symbols" checked> Sembol</label>
+        </div>
+      </fieldset>
+      <label class="key-ambiguous"><input type="checkbox" name="exclude-ambiguous"> Benzer karakterleri çıkar (0, O, 1, l, I)</label>
+      <button class="small key-generate" type="submit">Parola üret</button>
+      <div class="key-output">
+        <label for="key-password">Üretilen parola</label>
+        <div class="key-output-row">
+          <input id="key-password" type="password" readonly autocomplete="off" spellcheck="false" dir="ltr">
+          <button id="key-visibility" class="quiet" type="button" disabled>Göster</button>
+          <button id="key-copy" class="small" type="button" disabled>Kopyala</button>
+        </div>
+        <p id="key-status" role="status"></p>
+      </div>
+    </form>
   </section>
 
   <p id="notice" class="notice" role="status" hidden></p>

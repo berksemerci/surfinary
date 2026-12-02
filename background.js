@@ -211,6 +211,23 @@ async function startDownload(tabId, id) {
   await chrome.downloads.download({ url: item.url, filename: safeFilename(title, item.format), saveAs: true });
 }
 
+async function saveScreenshot(tab, host) {
+  if (!tab.active) throw new Error('Görüntüsünü almak istediğiniz sekmeyi açın.');
+  let image;
+  try {
+    image = await chrome.tabs.captureVisibleTab(tab.windowId, { format: 'png' });
+  } catch {
+    throw new Error('Bu sekmenin ekran görüntüsü alınamadı.');
+  }
+  const current = await chrome.tabs.get(tab.id);
+  if (!current.active || current.url !== tab.url || current.windowId !== tab.windowId) {
+    throw new Error('Sekme değişti. Ekran görüntüsünü yeniden alın.');
+  }
+  const timestamp = new Date().toISOString().slice(0, 19).replace('T', ' ').replaceAll(':', '-');
+  const title = host ? `Surfinary - ${timestamp} - ${host}` : `Surfinary - ${timestamp}`;
+  await chrome.downloads.download({ url: image, filename: safeFilename(title, 'png'), saveAs: true });
+}
+
 async function handleMessage(message, sender) {
   if (message.type === 'appearance') {
     const host = httpUrl(sender.tab?.url)?.hostname;
@@ -237,6 +254,7 @@ async function handleMessage(message, sender) {
   const url = httpUrl(tab.url);
   const host = url?.hostname ?? '';
   if (message.type === 'shield-info') return readShieldInfo(tabId, url);
+  if (message.type === 'screenshot') return saveScreenshot(tab, host);
   if (message.type === 'technology') return host ? scanTechnology(tabId, tab.url) : [];
   if (message.type === 'download') return startDownload(tabId, message.id);
   if (message.type === 'toggle-global' || (message.type === 'toggle-site' && host)) {
